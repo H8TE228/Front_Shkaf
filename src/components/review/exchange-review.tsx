@@ -7,9 +7,13 @@ import {
   useCreateReview,
   useExchange,
   useItemById,
-  useUsers,
+  usePublicUser,
 } from "@/hooks";
-import { exchangeStatusLabel, formatDayMonth, personName } from "../profile/format";
+import {
+  exchangeStatusLabel,
+  formatDayMonth,
+  personName,
+} from "../profile/format";
 import { MediaCover } from "../profile/media-cover";
 import { StarPicker } from "../user-profile/stars";
 
@@ -24,17 +28,12 @@ export function ExchangeReview({
 }) {
   const navigate = useNavigate();
   const exchange = useExchange(exchangeId);
-  const users = useUsers();
-  const item = useItemById(
-    exchange.data ? String(exchange.data.item.id) : "",
-  );
+  const person = usePublicUser(Number(userId));
+  const item = useItemById(exchange.data ? String(exchange.data.item.id) : "");
   const { mutate, isPending, isError } = useCreateReview();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
-  const person = users.data?.results.find(
-    (entry) => String(entry.id) === userId,
-  );
-  const name = person ? personName(person) : "";
+  const name = person.data ? personName(person.data) : "";
   const title = name ? `Профиль ${name}` : "Профиль";
   const size = item.data?.size?.trim();
   const partner = name ? `Обмен с ${name}` : "Обмен";
@@ -184,7 +183,9 @@ export function ExchangeReview({
             )}
           </div>
           {isError && (
-            <p className="text-destructive text-sm">Не удалось отправить отзыв</p>
+            <p className="text-destructive text-sm">
+              Не удалось отправить отзыв
+            </p>
           )}
         </form>
       </section>

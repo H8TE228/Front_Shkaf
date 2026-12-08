@@ -87,6 +87,23 @@ export function ProfileOverview({ onHistory }: { onHistory: () => void }) {
         </Button>
       </section>
 
+      {!isLoading && !isError && latest && (
+        <section>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold">Статус последней передачи</h2>
+            <Button
+              type="button"
+              variant="link"
+              onClick={onHistory}
+              className="h-auto px-0 text-sm font-semibold"
+            >
+              Открыть историю
+            </Button>
+          </div>
+          <ExchangeCard exchange={latest} />
+        </section>
+      )}
+
       <section aria-label="История просмотров" className="w-full min-w-0">
         <h2 className="mb-3 text-xl font-semibold">История просмотров</h2>
         {isRecentlyViewedLoading && (
@@ -105,7 +122,7 @@ export function ProfileOverview({ onHistory }: { onHistory: () => void }) {
         {!isRecentlyViewedLoading &&
           !isRecentlyViewedError &&
           recentlyViewed.length > 0 && (
-            <div className="flex w-full min-w-0 max-w-full snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3">
+            <div className="flex w-full max-w-full min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3">
               {recentlyViewed.map((item) => {
                 const photo = [...item.photos].sort(
                   (a, b) => a.position - b.position,
@@ -142,23 +159,6 @@ export function ProfileOverview({ onHistory }: { onHistory: () => void }) {
             </div>
           )}
       </section>
-
-      {!isLoading && !isError && latest && (
-        <section>
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">Последняя передача</h2>
-            <Button
-              type="button"
-              variant="link"
-              onClick={onHistory}
-              className="h-auto px-0 text-sm font-semibold"
-            >
-              Открыть историю
-            </Button>
-          </div>
-          <ExchangeCard exchange={latest} />
-        </section>
-      )}
     </div>
   );
 }
@@ -197,18 +197,15 @@ function formatEcoValue(value?: string | null) {
 function ExchangeCard({ exchange }: { exchange: TExchange }) {
   const done = exchange.status === "completed";
   const when = formatDayMonth(exchangeMoment(exchange));
+  const navigate = useNavigate();
 
   return (
-    <article className="border-border bg-card flex items-center gap-4 rounded-2xl border p-4">
+    <article
+      onClick={() => navigate(`/item/${exchange.item.id}`)}
+      className="hover:text-primary border-border bg-card line-clamp-2 flex items-center gap-4 rounded-2xl border p-4 font-semibold hover:cursor-pointer"
+    >
       <MediaCover src={exchange.item.cover} />
-      <div className="min-w-0 flex-1">
-        <Link
-          to={`/item/${exchange.item.id}`}
-          className="hover:text-primary line-clamp-2 font-semibold"
-        >
-          {exchange.item.title}
-        </Link>
-      </div>
+      <div className="min-w-0 flex-1">{exchange.item.title}</div>
       <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
         <span
           className={`inline-flex items-center gap-1 font-semibold ${

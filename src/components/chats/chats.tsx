@@ -1,6 +1,14 @@
 import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Check, ChevronRight, MapPin, Search, Send, X } from "lucide-react";
+import {
+  Camera,
+  Check,
+  ChevronRight,
+  MapPin,
+  Search,
+  Send,
+  X,
+} from "lucide-react";
 import { Button } from "../ui/button";
 import { usersQueries } from "@/api";
 import {
@@ -43,7 +51,6 @@ type ChatPerson = {
   avatar?: string | null;
 };
 
-function companionName(companion: ChatPerson) {
 const exchangeFormatTitle: Record<TItem["exchange_format"], string> = {
   free: "Бесплатно",
   swap: "Обмен",
@@ -75,7 +82,7 @@ function isTransferred(conversation: TConversation, exchanges: TExchange[]) {
   );
 }
 
-function companionName(companion: TConversationCompanion) {
+function companionName(companion: ChatPerson) {
   const name = [companion.first_name, companion.last_name]
     .filter(Boolean)
     .join(" ");
@@ -89,7 +96,7 @@ function otherParticipantId(conversation: TConversation, userId?: number) {
   return null;
 }
 
-function conversationPerson(
+function getConversationPerson(
   conversation: TConversation,
   userId: number | undefined,
   participantsById: ReadonlyMap<number, TPublicUser>,
@@ -98,10 +105,12 @@ function conversationPerson(
   if (otherId == null || conversation.companion.id === otherId) {
     return conversation.companion;
   }
-  return participantsById.get(otherId) ?? {
-    id: otherId,
-    username: "Собеседник",
-  };
+  return (
+    participantsById.get(otherId) ?? {
+      id: otherId,
+      username: "Собеседник",
+    }
+  );
 }
 
 function isSameDay(value: string, other: Date) {
@@ -161,10 +170,13 @@ export function Chats() {
       .map((participant) => [participant.id, participant] as const),
   );
   const peopleByConversationId = new Map(
-    (conversations ?? []).map((entry) => [
-      entry.id,
-      conversationPerson(entry, user?.id, participantsById),
-    ] as const),
+    (conversations ?? []).map(
+      (entry) =>
+        [
+          entry.id,
+          getConversationPerson(entry, user?.id, participantsById),
+        ] as const,
+    ),
   );
   const { data: completedPage } = useExchanges({
     status: "completed",
@@ -194,8 +206,6 @@ export function Chats() {
     const name = companionName(
       peopleByConversationId.get(entry.id) ?? entry.companion,
     );
-    const unreadMatch = filter === "all" || entry.unread_count > 0;
-    const name = companionName(entry.companion);
     const filterMatch =
       filter === "all" ||
       (filter === "unread" && entry.unread_count > 0) ||
@@ -357,15 +367,13 @@ function ChatPanes({
     ? (peopleByConversationId.get(conversation.id) ?? conversation.companion)
     : undefined;
   const person = companion ? companionName(companion) : "";
-  const owner = conversation ? userId === conversation.owner_id : false;
   const itemId = conversation ? String(conversation.item.id) : "";
   const { data: item, isLoading: itemLoading } = useItemById(itemId);
   const { data: exchangePage, isLoading: exchangesLoading } =
     useItemExchanges(itemId);
   const { mutate: createExchange, isPending: createPending } =
     useCreateItemExchange();
-  const { mutate: agreeExchange, isPending: agreePending } =
-    useAgreeExchange();
+  const { mutate: agreeExchange, isPending: agreePending } = useAgreeExchange();
   const { mutate: declineExchange, isPending: declinePending } =
     useDeclineExchange();
   const { mutate: cancelExchange, isPending: cancelPending } =
@@ -373,7 +381,6 @@ function ChatPanes({
   const { mutate: confirmExchange, isPending: confirmPending } =
     useConfirmExchange();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const person = conversation ? companionName(conversation.companion) : "";
   const role =
     userId == null || !conversation
       ? undefined
@@ -487,7 +494,8 @@ function ChatPanes({
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2 pt-1 pb-2.5"
         >
           {list.map((entry) => {
-            const person = peopleByConversationId.get(entry.id) ?? entry.companion;
+            const person =
+              peopleByConversationId.get(entry.id) ?? entry.companion;
             const name = companionName(person);
             const selected = selectedId === String(entry.id);
             const mine = entry.last_message?.sender_id === userId;
@@ -593,20 +601,6 @@ function ChatPanes({
       >
         {conversation ? (
           <>
-            <header className="border-border grid shrink-0 grid-cols-1 items-center gap-4 border-b px-5 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
-              <div className="flex min-w-[150px] items-center gap-3">
-                <CompanionAvatar
-                  name={person}
-                  avatar={companion?.avatar}
-                  large
-                />
-                <div>
-                  <h2 className="text-[17px] leading-[22px] font-semibold">
-                    {person}
-                  </h2>
-                  <p className="text-muted-foreground text-[13px] leading-[18px]">
-                    {owner ? "Хочет забрать вещь" : "Владелец вещи"}
-                  </p>
             <header className="border-border shrink-0 border-b px-5 py-3.5">
               {confirmOpen ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -647,7 +641,7 @@ function ChatPanes({
                   <div className="flex min-w-[150px] items-center gap-3">
                     <CompanionAvatar
                       name={person}
-                      avatar={conversation.companion.avatar}
+                      avatar={companion?.avatar}
                       large
                     />
                     <div>

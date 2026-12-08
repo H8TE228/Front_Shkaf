@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Package } from "lucide-react";
-import { useItems, useReviews, useUserRating, useUsers } from "@/hooks";
+import { useItems, usePublicUser, useReviews, useUserRating } from "@/hooks";
 import { formatDayMonth, personName, reviewsDative } from "../profile/format";
 import { MediaCover } from "../profile/media-cover";
 import { UserAvatar } from "../profile/user-avatar";
@@ -9,20 +9,17 @@ import { Stars } from "./stars";
 
 export function UserProfile({ id }: { id: string }) {
   const [tab, setTab] = useState<"reviews" | "items">("reviews");
-  const users = useUsers();
+  const user = usePublicUser(Number(id));
   const rating = useUserRating(id);
   const reviews = useReviews({ target_user: Number(id) });
-  const items = useItems();
-  const user = users.data?.results.find((entry) => String(entry.id) === id);
-  const name = user ? personName(user) : "";
+  const items = useItems({ owner_id: Number(id) });
+  const name = user.data ? personName(user.data) : "";
   const title = name ? `Профиль ${name}` : "Профиль";
-  const ownItems = (items.data?.results ?? []).filter(
-    (item) => String(item.owner_id) === id,
-  );
+  const ownItems = items.data?.results ?? [];
   const reviewCount = reviews.data?.length ?? rating.data?.count ?? 0;
   const average = rating.data?.average;
 
-  if (users.isLoading || rating.isLoading || reviews.isLoading) {
+  if (user.isLoading || rating.isLoading || reviews.isLoading) {
     return (
       <section className="mx-auto w-full max-w-[1550px] px-6 pt-12 lg:px-0">
         <span>Загрузка...</span>
@@ -30,7 +27,7 @@ export function UserProfile({ id }: { id: string }) {
     );
   }
 
-  if (reviews.isError && users.isError) {
+  if (user.isError) {
     return (
       <section className="mx-auto w-full max-w-[1550px] px-6 pt-12 lg:px-0">
         <span>Ошибка загрузки данных</span>
@@ -64,7 +61,7 @@ export function UserProfile({ id }: { id: string }) {
         <aside className="border-border bg-card grid gap-4 rounded-2xl border p-6">
           <div className="flex items-center gap-3.5">
             <UserAvatar
-              src={user?.avatar}
+              src={user.data?.avatar}
               name={name}
               className="size-16 text-xl"
             />
@@ -92,7 +89,11 @@ export function UserProfile({ id }: { id: string }) {
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-3 flex gap-1.5" role="group" aria-label="Разделы профиля">
+          <div
+            className="mb-3 flex gap-1.5"
+            role="group"
+            aria-label="Разделы профиля"
+          >
             {(
               [
                 ["reviews", "Отзывы", reviewCount],
@@ -173,33 +174,42 @@ export function UserProfile({ id }: { id: string }) {
           {tab === "items" && items.isError && (
             <span>Ошибка загрузки данных</span>
           )}
-          {tab === "items" && !items.isLoading && !items.isError && !ownItems.length && (
-            <div className="border-border bg-card rounded-2xl border px-6 py-16 text-center">
-              <h2 className="text-lg font-semibold">Пока нет объявлений</h2>
-            </div>
-          )}
-          {tab === "items" && !items.isLoading && !items.isError && !!ownItems.length && (
-            <section className="border-border bg-card overflow-hidden rounded-2xl border">
-              <ul className="divide-border divide-y">
-                {ownItems.map((item) => {
-                  const photo = [...item.photos].sort(
-                    (a, b) => a.position - b.position,
-                  )[0];
-                  return (
-                    <li key={item.id} className="flex items-center gap-4 px-5 py-4">
-                      <MediaCover src={photo?.image} />
-                      <Link
-                        to={`/item/${item.id}`}
-                        className="hover:text-primary min-w-0 flex-1 font-semibold"
+          {tab === "items" &&
+            !items.isLoading &&
+            !items.isError &&
+            !ownItems.length && (
+              <div className="border-border bg-card rounded-2xl border px-6 py-16 text-center">
+                <h2 className="text-lg font-semibold">Пока нет объявлений</h2>
+              </div>
+            )}
+          {tab === "items" &&
+            !items.isLoading &&
+            !items.isError &&
+            !!ownItems.length && (
+              <section className="border-border bg-card overflow-hidden rounded-2xl border">
+                <ul className="divide-border divide-y">
+                  {ownItems.map((item) => {
+                    const photo = [...item.photos].sort(
+                      (a, b) => a.position - b.position,
+                    )[0];
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex items-center gap-4 px-5 py-4"
                       >
-                        {item.title}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
+                        <MediaCover src={photo?.image} />
+                        <Link
+                          to={`/item/${item.id}`}
+                          className="hover:text-primary min-w-0 flex-1 font-semibold"
+                        >
+                          {item.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
         </div>
       </section>
     </div>

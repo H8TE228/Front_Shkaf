@@ -4,6 +4,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Clock3,
   EyeOff,
   MapPin,
   Pencil,
@@ -17,7 +18,8 @@ import type { TItem } from "@/types";
 import { isAxiosError } from "axios";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
-type ItemFilter = "all" | "active" | "hidden" | "given";
+type ItemStatus = NonNullable<TItem["status"]>;
+type ItemFilter = "all" | ItemStatus;
 
 const exchangeFormatTitle = {
   free: "Бесплатно",
@@ -31,24 +33,37 @@ const conditionTitle = {
   used: "Б/у",
 } as const;
 
-function itemGroup(status?: TItem["status"]): Exclude<ItemFilter, "all"> {
-  if (status === "given") return "given";
-  if (status === "draft" || status === "archived") return "hidden";
-  return "active";
+function itemStatus(status?: TItem["status"]): ItemStatus {
+  return status ?? "active";
 }
 
 function statusView(status?: TItem["status"]) {
-  if (itemGroup(status) === "given") {
-    return { label: "Передано", icon: Check, className: "text-foreground" };
+  switch (itemStatus(status)) {
+    case "draft":
+      return {
+        label: "Черновик",
+        icon: EyeOff,
+        className: "text-muted-foreground",
+      };
+    case "active":
+      return { label: "Опубликовано", icon: null, className: "text-primary" };
+    case "reserved":
+      return {
+        label: "Зарезервировано",
+        icon: Clock3,
+        className: "text-foreground",
+      };
+    case "given":
+      return { label: "Передано", icon: Check, className: "text-foreground" };
+    case "archived":
+      return {
+        label: "В архиве",
+        icon: EyeOff,
+        className: "text-muted-foreground",
+      };
+    default:
+      return { label: "Опубликовано", icon: null, className: "text-primary" };
   }
-  if (itemGroup(status) === "hidden") {
-    return {
-      label: "Скрыто",
-      icon: EyeOff,
-      className: "text-muted-foreground",
-    };
-  }
-  return { label: "Опубликовано", icon: null, className: "text-primary" };
 }
 
 function getErrorMessage(
@@ -70,19 +85,25 @@ export function MyItems() {
   const items = data?.results ?? [];
   const counts = {
     all: items.length,
-    active: items.filter((item) => itemGroup(item.status) === "active").length,
-    hidden: items.filter((item) => itemGroup(item.status) === "hidden").length,
-    given: items.filter((item) => itemGroup(item.status) === "given").length,
+    draft: items.filter((item) => itemStatus(item.status) === "draft").length,
+    active: items.filter((item) => itemStatus(item.status) === "active").length,
+    reserved: items.filter((item) => itemStatus(item.status) === "reserved")
+      .length,
+    given: items.filter((item) => itemStatus(item.status) === "given").length,
+    archived: items.filter((item) => itemStatus(item.status) === "archived")
+      .length,
   };
   const visible =
     filter === "all"
       ? items
-      : items.filter((item) => itemGroup(item.status) === filter);
+      : items.filter((item) => itemStatus(item.status) === filter);
   const tabs: [ItemFilter, string, number][] = [
     ["all", "Все", counts.all],
+    ["draft", "Черновики", counts.draft],
     ["active", "Опубликовано", counts.active],
-    ["hidden", "Скрыты", counts.hidden],
+    ["reserved", "Зарезервировано", counts.reserved],
     ["given", "Переданы", counts.given],
+    ["archived", "В архиве", counts.archived],
   ];
 
   return (
@@ -170,12 +191,14 @@ function ItemCard({ item }: { item: TItem }) {
   const photo = [...(item.photos ?? [])].sort(
     (a, b) => a.position - b.position,
   )[0];
-  const status = statusView(item.status);
-  const StatusIcon = status.icon;
+  const statusInfo = statusView(item.status);
+  const StatusIcon = statusInfo.icon;
   const size = item.size?.trim();
   const detail = size || conditionTitle[item.condition];
   const district = item.district?.trim();
-  const given = itemGroup(item.status) === "given";
+  const status = itemStatus(item.status);
+  const canManage = status === "active" || status === "draft";
+  const canActivate = status === "draft";
   const updateItem = useUpdateItem();
   const [activationError, setActivationError] = useState<string | null>(null);
 
@@ -206,7 +229,7 @@ function ItemCard({ item }: { item: TItem }) {
         </div>
         <div className="flex flex-1 flex-col p-4">
           <span
-            className={`flex items-center justify-between text-sm font-semibold ${status.className}`}
+            className={`flex items-center justify-between text-sm font-semibold ${statusInfo.className}`}
           >
             <div className="flex items-center gap-2">
               {StatusIcon ? (
@@ -214,9 +237,9 @@ function ItemCard({ item }: { item: TItem }) {
               ) : (
                 <span className="size-2 rounded-full bg-current" />
               )}
-              {status.label}{" "}
+              {statusInfo.label}{" "}
             </div>
-            {(item.status ?? "active") !== "active" && (
+            {canActivate && (
               <Button
                 type="button"
                 disabled={updateItem.isPending}
@@ -241,7 +264,7 @@ function ItemCard({ item }: { item: TItem }) {
             </p>
           )}
           <div className="mt-auto flex gap-2 pt-4">
-            {given ? (
+            {!canManage ? (
               <Button
                 render={<Link to={`/item/${item.id}`} />}
                 nativeButton={false}
@@ -260,14 +283,16 @@ function ItemCard({ item }: { item: TItem }) {
                 <Pencil />
               </Button>
             )}
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-11 min-w-0 flex-1 rounded-xl px-2 font-semibold"
-              onClick={() => setDeleteOpen(true)}
-            >
-              <Trash2 />
-            </Button>
+            {canManage && (
+              <Button
+                type="button"
+                variant="destructive"
+                className="h-11 min-w-0 flex-1 rounded-xl px-2 font-semibold"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 />
+              </Button>
+            )}
           </div>
         </div>
       </li>

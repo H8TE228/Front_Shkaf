@@ -36,9 +36,9 @@ import {
   useItemExchanges,
   useItems,
   useMe,
-  useUsers,
+  usePublicUser,
 } from "@/hooks";
-import type { TItem, TItemPhoto, TUser } from "@/types";
+import type { TItem, TItemPhoto, TPublicUser } from "@/types";
 import { ItemOwnerActions } from "./edit-item-form";
 
 const exchangeFormatTitle = {
@@ -133,7 +133,11 @@ export function Item() {
   const { data: item, isLoading, isError } = useItemById(id ?? "");
   const { data: items } = useItems();
   const itemsData = items?.results;
-  const { data: users, isError: usersError } = useUsers();
+  const {
+    data: owner,
+    isLoading: ownerLoading,
+    isError: ownerError,
+  } = usePublicUser(item?.owner_id);
   const { data: bookmarks } = useBookmarks({ type: "item" });
   const bookmarksData = bookmarks?.results;
   const { mutate: createBookmark, isPending: createPending } =
@@ -158,8 +162,7 @@ export function Item() {
   );
   const showWrite = !dealLocked || inDeal;
   const ready = !isLoading && !isError && !!item;
-  const owner = users?.results.find((entry) => entry.id === item?.owner_id);
-  const ownerName = !usersError && owner ? personName(owner) : "";
+  const ownerName = owner ? personName(owner) : "";
   const similar = (itemsData ?? [])
     .filter(
       (entry) => entry.id !== item?.id && entry.item_type === item?.item_type,
@@ -332,8 +335,10 @@ export function Item() {
       {ready && (
         <ItemDetails
           item={item}
-          owner={usersError ? undefined : owner}
+          owner={owner}
           ownerName={ownerName}
+          ownerLoading={ownerLoading}
+          ownerError={ownerError}
           isOwner={isOwner}
           showWrite={showWrite}
           meLoading={meLoading}
@@ -364,6 +369,8 @@ function ItemDetails({
   item,
   owner,
   ownerName,
+  ownerLoading,
+  ownerError,
   isOwner,
   showWrite,
   meLoading,
@@ -375,8 +382,10 @@ function ItemDetails({
   onShare,
 }: {
   item: TItem;
-  owner?: TUser;
+  owner?: TPublicUser;
   ownerName: string;
+  ownerLoading: boolean;
+  ownerError: boolean;
   isOwner: boolean;
   showWrite: boolean;
   meLoading: boolean;
@@ -444,9 +453,7 @@ function ItemDetails({
         <div className="border-border bg-card grid content-start gap-4 rounded-2xl border p-6">
           <div
             onClick={() => {
-              if (owner?.id !== undefined) {
-                navigate(`/users/${owner?.id}`);
-              }
+              navigate(`/users/${item.owner_id}`);
             }}
             className="flex cursor-pointer items-center gap-3"
           >
@@ -460,13 +467,13 @@ function ItemDetails({
               <span className="bg-muted size-12 shrink-0 rounded-full" />
             )}
             <div className="min-w-0">
-              {ownerName ||
-                (owner?.username && (
-                  <p className="truncate font-semibold">
-                    {ownerName || owner.username}
-                  </p>
-                )) ||
-                "Имя не загружено"}
+              {ownerLoading
+                ? "Загрузка..."
+                : owner
+                  ? ownerName || owner.username
+                  : ownerError
+                    ? "Не удалось загрузить владельца"
+                    : "Имя не загружено"}
               <p className="text-muted-foreground text-sm leading-5">
                 Владелец вещи
               </p>
@@ -480,7 +487,11 @@ function ItemDetails({
           {!meLoading && !isOwner && showWrite && (
             <Button
               type="button"
-              disabled={conversationPending}
+              disabled={
+                conversationPending ||
+                item.status === "reserved" ||
+                item.status === "given"
+              }
               onClick={onWriteClick}
               className="h-12 w-full rounded-xl text-base font-medium"
             >

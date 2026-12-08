@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useExchanges, useMe } from "@/hooks";
 import { exchangeMoment, exchangeStatusLabel, formatDayMonth } from "./format";
@@ -6,6 +6,7 @@ import { MediaCover } from "./media-cover";
 
 export function ProfileHistory() {
   const { data: user } = useMe();
+  const navigate = useNavigate();
   const { data: exchangePage, isLoading, isError } = useExchanges();
   const exchanges = [...(exchangePage?.results ?? [])].sort(
     (a, b) =>
@@ -38,17 +39,17 @@ export function ProfileHistory() {
               : exchange.giver_id;
 
           return (
-            <li key={exchange.id} className="flex items-center gap-4 px-5 py-4">
+            <li
+              onClick={() => navigate(`/item/${exchange.item.id}`)}
+              key={exchange.id}
+              className="hover:text-primary line-clamp-2 flex cursor-pointer items-center gap-4 px-5 py-4 font-semibold"
+            >
               <MediaCover src={exchange.item.cover} />
-              <div className="min-w-0 flex-1">
-                <Link
-                  to={`/item/${exchange.item.id}`}
-                  className="hover:text-primary line-clamp-2 font-semibold"
-                >
-                  {exchange.item.title}
-                </Link>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span>{exchange.item.title}</span>
                 {done && otherId && (
                   <Link
+                    onClick={(e) => e.stopPropagation()}
                     to={`/users/${otherId}/review/${exchange.id}`}
                     className="text-primary mt-1 inline-flex text-sm font-semibold hover:underline hover:underline-offset-4"
                   >

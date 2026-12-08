@@ -77,6 +77,9 @@ export function ItemOwnerActions({ item }: { item: TItem }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [activationError, setActivationError] = useState<string | null>(null);
   const updateItem = useUpdateItem();
+  const status = item.status ?? "active";
+  const canManage = status === "active" || status === "draft";
+  const canActivate = status === "draft";
 
   function activateItem() {
     setActivationError(null);
@@ -96,16 +99,18 @@ export function ItemOwnerActions({ item }: { item: TItem }) {
   return (
     <>
       <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11"
-          disabled={updateItem.isPending}
-          onClick={() => setEditOpen(true)}
-        >
-          Редактировать
-        </Button>
-        {(item.status ?? "active") !== "active" && (
+        {canManage && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11"
+            disabled={updateItem.isPending}
+            onClick={() => setEditOpen(true)}
+          >
+            Редактировать
+          </Button>
+        )}
+        {canActivate && (
           <Button
             type="button"
             disabled={updateItem.isPending}
@@ -115,17 +120,19 @@ export function ItemOwnerActions({ item }: { item: TItem }) {
             {updateItem.isPending ? "Обновляем..." : "Сделать активным"}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="destructive"
-          className="h-11"
-          disabled={updateItem.isPending}
-          onClick={() => {
-            setDeleteOpen(true);
-          }}
-        >
-          Удалить объявление
-        </Button>
+        {canManage && (
+          <Button
+            type="button"
+            variant="destructive"
+            className="h-11"
+            disabled={updateItem.isPending}
+            onClick={() => {
+              setDeleteOpen(true);
+            }}
+          >
+            Удалить объявление
+          </Button>
+        )}
       </div>
 
       {activationError && (
