@@ -111,6 +111,7 @@ export type TPatchedUser = Pick<
   | "avatar"
   | "email"
 >;
+export type TPublicUser = components["schemas"]["PublicUser"];
 
 export type TNotification = components["schemas"]["Notification"];
 export type TPaginatedNotificationList =
@@ -142,3 +143,9 @@ export type TSubscription = components["schemas"]["Subscription"];
 export type TSubscriptionCreateRequest = {
   item_type?: number | null;
 };
+export type TEcoStats = components["schemas"]["EcoStats"];
+export type TRecentlyViewedItem = components["schemas"]["RecentlyViewedItem"];
+export type TPaginatedRecentlyViewedItemList =
+  components["schemas"]["PaginatedRecentlyViewedItemList"];
+export type TRecentlyViewedQueryParams =
+  operations["me_recently_viewed_list"]["parameters"]["query"];

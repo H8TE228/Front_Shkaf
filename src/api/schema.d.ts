@@ -224,6 +224,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["info_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/info/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["info_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/itemTypes": {
         parameters: {
             query?: never;
@@ -368,6 +400,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/items/recommended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Активные похожие вещи или подборка по типам недавно просмотренных вещей. */
+        get: operations["items_recommended_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -414,6 +463,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["me_change_password_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/me/eco-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_eco_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/items": {
@@ -501,6 +566,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/point-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_point_roles_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/recently-viewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description История просмотров текущего пользователя, начиная с последнего. */
+        get: operations["me_recently_viewed_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/subscriptions": {
         parameters: {
             query?: never;
@@ -536,6 +634,150 @@ export interface paths {
         head?: never;
         /** @description Мои подписки на новые объявления. Пустое условие означает «любое». */
         patch: operations["me_subscriptions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/organizer/point-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizer_point_applications_list"];
+        put?: never;
+        post: operations["organizer_point_applications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizer_points_inventory_list"];
+        put?: never;
+        post: operations["organizer_points_inventory_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["organizer_points_members_update"];
+        post?: never;
+        delete: operations["organizer_points_members_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizer_points_shifts_list"];
+        put?: never;
+        post: operations["organizer_points_shifts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizer_points_shifts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["organizer_points_shifts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/shifts/{shift_id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organizer_points_shifts_assignments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/shifts/{shift_id}/assignments/{assignment_id}/attend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["organizer_points_shifts_assignments_attend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/shifts/{shift_id}/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["organizer_points_shifts_signup_create"];
+        delete: operations["organizer_points_shifts_signup_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/points/{point_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["organizer_points_status_partial_update"];
         trace?: never;
     };
     "/api/v1/reviews": {
@@ -646,6 +888,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["users_role_partial_update"];
+        trace?: never;
+    };
     "/api/v1/users/login": {
         parameters: {
             query?: never;
@@ -733,6 +991,51 @@ export interface components {
             /** Format: double */
             longitude: number;
         };
+        Article: {
+            readonly id: number;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            published_at?: string | null;
+            body?: unknown;
+            readonly media: components["schemas"]["ArticleMedia"][];
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        ArticleMedia: {
+            readonly id: number;
+            media_type: components["schemas"]["MediaTypeEnum"];
+            /** Format: uri */
+            url: string;
+            description?: string;
+            position?: number;
+        };
+        ArticleSummary: {
+            readonly id: number;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            published_at?: string | null;
+        };
+        /**
+         * @description * `user` - user
+         *     * `organizer` - organizer
+         * @enum {string}
+         */
+        AssignableAccountRoleEnum: "user" | "organizer";
+        Assignment: {
+            readonly id: number;
+            readonly shift: number;
+            readonly user: number;
+            readonly status: components["schemas"]["AssignmentStatusEnum"];
+        };
+        /**
+         * @description * `signed_up` - Записан
+         *     * `attended` - Присутствовал
+         *     * `cancelled` - Отменено
+         * @enum {string}
+         */
+        AssignmentStatusEnum: "signed_up" | "attended" | "cancelled";
         /** @enum {unknown} */
         BlankEnum: "";
         Bookmark: {
@@ -775,6 +1078,23 @@ export interface components {
         CustomTokenObtainPair: {
             email: string;
             password: string;
+        };
+        /**
+         * @description * `intake` - Приём
+         *     * `issue` - Выдача
+         * @enum {string}
+         */
+        DirectionEnum: "intake" | "issue";
+        EcoStats: {
+            items_count: number;
+            p2p_items_count: number;
+            point_items_count: number;
+            /** Format: decimal */
+            estimated_weight_kg: string;
+            /** Format: decimal */
+            estimated_co2_kg: string;
+            items_without_weight: number;
+            items_without_co2_factor: number;
         };
         Exchange: {
             readonly id: number;
@@ -874,6 +1194,18 @@ export interface components {
          * @enum {string}
          */
         FormatsEnum: "free" | "points" | "charity";
+        Inventory: {
+            readonly id: number;
+            item_type: number;
+            direction: components["schemas"]["DirectionEnum"];
+            quantity: number;
+            /** Format: decimal */
+            weight_kg?: string | null;
+            client?: number | null;
+            readonly recorded_by: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Item: {
             readonly id: number;
             readonly owner_id: number;
@@ -941,6 +1273,43 @@ export interface components {
         MarkRead: {
             marked_read: number;
         };
+        Me: {
+            readonly id: number;
+            /**
+             * Email address
+             * Format: email
+             */
+            email: string;
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            username: string;
+            first_name?: string;
+            last_name?: string;
+            phone_number?: string;
+            city?: string;
+            district?: string;
+            /** Format: uri */
+            avatar?: string | null;
+            readonly role: components["schemas"]["RoleEnum"];
+            readonly points_balance: number;
+            /**
+             * Creation date
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Last update date
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            readonly point_roles: components["schemas"]["PointRole"][];
+            readonly can_manage_roles: boolean;
+        };
+        /**
+         * @description * `image` - Изображение
+         *     * `video` - Видео
+         * @enum {string}
+         */
+        MediaTypeEnum: "image" | "video";
         Message: {
             readonly id: number;
             readonly conversation_id: number;
@@ -1060,6 +1429,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Notification"][];
         };
+        PaginatedPointApplicationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PointApplication"][];
+        };
+        PaginatedRecentlyViewedItemList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecentlyViewedItem"][];
+        };
         PaginatedReviewList: {
             /** @example 123 */
             count: number;
@@ -1171,6 +1570,41 @@ export interface components {
              */
             readonly updated_at?: string;
         };
+        PatchedMe: {
+            readonly id?: number;
+            /**
+             * Email address
+             * Format: email
+             */
+            email?: string;
+            /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
+            username?: string;
+            first_name?: string;
+            last_name?: string;
+            phone_number?: string;
+            city?: string;
+            district?: string;
+            /** Format: uri */
+            avatar?: string | null;
+            readonly role?: components["schemas"]["RoleEnum"];
+            readonly points_balance?: number;
+            /**
+             * Creation date
+             * Format: date-time
+             */
+            readonly created_at?: string;
+            /**
+             * Last update date
+             * Format: date-time
+             */
+            readonly updated_at?: string;
+            readonly point_roles?: components["schemas"]["PointRole"][];
+            readonly can_manage_roles?: boolean;
+        };
+        PatchedPointStatus: {
+            readonly id?: number;
+            status?: components["schemas"]["ExchangePointStatusEnum"];
+        };
         PatchedReview: {
             readonly id?: number;
             /** @description Завершённая передача, в которой участвовал автор */
@@ -1185,6 +1619,16 @@ export interface components {
              * Format: date-time
              */
             readonly created_at?: string;
+        };
+        PatchedShift: {
+            readonly id?: number;
+            /** Format: date-time */
+            starts_at?: string;
+            /** Format: date-time */
+            ends_at?: string;
+            capacity?: number;
+            readonly occupied?: number;
+            readonly my_status?: string | null;
         };
         PatchedSubscription: {
             readonly id?: number;
@@ -1232,6 +1676,46 @@ export interface components {
              */
             readonly updated_at?: string;
         };
+        PatchedUserRole: {
+            readonly id?: number;
+            role?: components["schemas"]["AssignableAccountRoleEnum"];
+        };
+        PointApplication: {
+            readonly id: number;
+            readonly status: components["schemas"]["PointApplicationStatusEnum"];
+            readonly point: number | null;
+            readonly point_data: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly reviewed_at: string | null;
+        };
+        /**
+         * @description * `pending` - На рассмотрении
+         *     * `approved` - Одобрена
+         *     * `rejected` - Отклонена
+         * @enum {string}
+         */
+        PointApplicationStatusEnum: "pending" | "approved" | "rejected";
+        PointMember: {
+            readonly point: number;
+            role: components["schemas"]["PointRoleEnum"];
+            readonly user: number;
+        };
+        PointRole: {
+            point: number;
+            role: components["schemas"]["PointRoleEnum"];
+        };
+        /**
+         * @description * `organizer` - Организатор
+         *     * `volunteer` - Волонтёр
+         * @enum {string}
+         */
+        PointRoleEnum: "organizer" | "volunteer";
+        PointStatus: {
+            readonly id: number;
+            status: components["schemas"]["ExchangePointStatusEnum"];
+        };
         PublicUser: {
             readonly id: number;
             /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
@@ -1260,6 +1744,41 @@ export interface components {
              */
             average: number | null;
             count: number;
+        };
+        RecentlyViewedItem: {
+            readonly id: number;
+            readonly owner_id: number;
+            item_type: number;
+            readonly item_type_title: string;
+            title: string;
+            description?: string;
+            condition: components["schemas"]["ConditionEnum"];
+            size?: string;
+            exchange_format: components["schemas"]["ExchangeFormatEnum"];
+            status?: components["schemas"]["ItemStatusEnum"];
+            district?: string;
+            /**
+             * Format: double
+             * @description Сохраняется с округлением примерно до 500 м
+             */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            /** @description Расстояние в метрах, есть только при поиске с lat и lng */
+            readonly distance: number | null;
+            readonly photos: components["schemas"]["ItemPhoto"][];
+            /**
+             * Creation date
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * Last update date
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            /** Format: date-time */
+            readonly viewed_at: string;
         };
         Register: {
             readonly id: number;
@@ -1298,9 +1817,20 @@ export interface components {
          * @description * `user` - user
          *     * `moderator` - moderator
          *     * `admin` - admin
+         *     * `organizer` - organizer
          * @enum {string}
          */
-        RoleEnum: "user" | "moderator" | "admin";
+        RoleEnum: "user" | "moderator" | "admin" | "organizer";
+        Shift: {
+            readonly id: number;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            capacity: number;
+            readonly occupied: number;
+            readonly my_status: string | null;
+        };
         Subscription: {
             readonly id: number;
             item_type?: number | null;
@@ -1359,6 +1889,10 @@ export interface components {
              * Format: date-time
              */
             readonly updated_at: string;
+        };
+        UserRole: {
+            readonly id: number;
+            role: components["schemas"]["AssignableAccountRoleEnum"];
         };
     };
     responses: never;
@@ -1822,6 +2356,46 @@ export interface operations {
             };
         };
     };
+    info_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleSummary"][];
+                };
+            };
+        };
+    };
+    info_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+        };
+    };
     itemTypes_list: {
         parameters: {
             query?: never;
@@ -2182,6 +2756,32 @@ export interface operations {
             };
         };
     };
+    items_recommended_list: {
+        parameters: {
+            query?: {
+                /** @description ID объявления для подбора похожих вещей того же типа. */
+                item_id?: number;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedItemList"];
+                };
+            };
+        };
+    };
     me_retrieve: {
         parameters: {
             query?: never;
@@ -2196,7 +2796,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };
@@ -2228,9 +2828,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedUser"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedUser"];
-                "multipart/form-data": components["schemas"]["PatchedUser"];
+                "application/json": components["schemas"]["PatchedMe"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMe"];
+                "multipart/form-data": components["schemas"]["PatchedMe"];
             };
         };
         responses: {
@@ -2239,7 +2839,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };
@@ -2319,6 +2919,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangePassword"];
+                };
+            };
+        };
+    };
+    me_eco_stats_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EcoStats"];
                 };
             };
         };
@@ -2464,6 +3083,49 @@ export interface operations {
             };
         };
     };
+    me_point_roles_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointRole"][];
+                };
+            };
+        };
+    };
+    me_recently_viewed_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecentlyViewedItemList"];
+                };
+            };
+        };
+    };
     me_subscriptions_list: {
         parameters: {
             query?: never;
@@ -2572,6 +3234,373 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Subscription"];
+                };
+            };
+        };
+    };
+    organizer_point_applications_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPointApplicationList"];
+                };
+            };
+        };
+    };
+    organizer_point_applications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PointApplication"];
+                "application/x-www-form-urlencoded": components["schemas"]["PointApplication"];
+                "multipart/form-data": components["schemas"]["PointApplication"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointApplication"];
+                };
+            };
+        };
+    };
+    organizer_points_inventory_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inventory"][];
+                };
+            };
+        };
+    };
+    organizer_points_inventory_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inventory"];
+                "application/x-www-form-urlencoded": components["schemas"]["Inventory"];
+                "multipart/form-data": components["schemas"]["Inventory"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inventory"];
+                };
+            };
+        };
+    };
+    organizer_points_members_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PointMember"];
+                "application/x-www-form-urlencoded": components["schemas"]["PointMember"];
+                "multipart/form-data": components["schemas"]["PointMember"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointMember"];
+                };
+            };
+        };
+    };
+    organizer_points_members_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizer_points_shifts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"][];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Shift"];
+                "application/x-www-form-urlencoded": components["schemas"]["Shift"];
+                "multipart/form-data": components["schemas"]["Shift"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShift"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShift"];
+                "multipart/form-data": components["schemas"]["PatchedShift"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_assignments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"][];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_assignments_attend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: number;
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_signup_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignment"];
+                };
+            };
+        };
+    };
+    organizer_points_shifts_signup_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+                shift_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    organizer_points_status_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPointStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPointStatus"];
+                "multipart/form-data": components["schemas"]["PatchedPointStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointStatus"];
                 };
             };
         };
@@ -2844,6 +3873,33 @@ export interface operations {
             };
         };
     };
+    users_role_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUserRole"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUserRole"];
+                "multipart/form-data": components["schemas"]["PatchedUserRole"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRole"];
+                };
+            };
+        };
+    };
     users_login_create: {
         parameters: {
             query?: never;
@@ -2864,7 +3920,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };

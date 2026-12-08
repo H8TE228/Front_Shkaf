@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { Camera, Check, ChevronRight, MapPin, Search, Send, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { usersQueries } from "@/api";
 import {
   useAgreeExchange,
   useCancelExchange,
@@ -17,10 +18,11 @@ import {
   useMe,
   useSendMessage,
 } from "@/hooks";
+import { useQueries } from "@tanstack/react-query";
 import type {
   TConversation,
-  TConversationCompanion,
   TConversationMessage,
+  TPublicUser,
   TExchange,
   TItem,
 } from "@/types";
@@ -33,6 +35,15 @@ const filters: [ChatListFilter, string][] = [
   ["transferred", "Переданы"],
 ];
 
+type ChatPerson = {
+  id: number;
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  avatar?: string | null;
+};
+
+function companionName(companion: ChatPerson) {
 const exchangeFormatTitle: Record<TItem["exchange_format"], string> = {
   free: "Бесплатно",
   swap: "Обмен",
@@ -71,6 +82,28 @@ function companionName(companion: TConversationCompanion) {
   return name || companion.username;
 }
 
+function otherParticipantId(conversation: TConversation, userId?: number) {
+  if (userId == null) return null;
+  if (conversation.owner_id === userId) return conversation.requester_id;
+  if (conversation.requester_id === userId) return conversation.owner_id;
+  return null;
+}
+
+function conversationPerson(
+  conversation: TConversation,
+  userId: number | undefined,
+  participantsById: ReadonlyMap<number, TPublicUser>,
+): ChatPerson {
+  const otherId = otherParticipantId(conversation, userId);
+  if (otherId == null || conversation.companion.id === otherId) {
+    return conversation.companion;
+  }
+  return participantsById.get(otherId) ?? {
+    id: otherId,
+    username: "Собеседник",
+  };
+}
+
 function isSameDay(value: string, other: Date) {
   const date = new Date(value);
   return (
@@ -105,6 +138,34 @@ export function Chats() {
   const { data: user } = useMe();
   const { data: conversationPage, isLoading, isError } = useConversations();
   const conversations = conversationPage?.results;
+  const participantIds = [
+    ...new Set(
+      (conversations ?? []).flatMap((entry) => {
+        const otherId = otherParticipantId(entry, user?.id);
+        return otherId != null && entry.companion.id !== otherId
+          ? [otherId]
+          : [];
+      }),
+    ),
+  ];
+  const participantQueries = useQueries({
+    queries: participantIds.map((id) => ({
+      queryKey: ["public-user", id],
+      queryFn: () => usersQueries.getPublicUser(id),
+    })),
+  });
+  const participantsById = new Map(
+    participantQueries
+      .map((query) => query.data)
+      .filter((participant): participant is TPublicUser => !!participant)
+      .map((participant) => [participant.id, participant] as const),
+  );
+  const peopleByConversationId = new Map(
+    (conversations ?? []).map((entry) => [
+      entry.id,
+      conversationPerson(entry, user?.id, participantsById),
+    ] as const),
+  );
   const { data: completedPage } = useExchanges({
     status: "completed",
     page_size: Math.max(conversationPage?.count ?? 0, 1),
@@ -130,6 +191,10 @@ export function Chats() {
   const draft = drafts[activeId] ?? "";
   const needle = query.trim().toLocaleLowerCase("ru");
   const list = (conversations ?? []).filter((entry) => {
+    const name = companionName(
+      peopleByConversationId.get(entry.id) ?? entry.companion,
+    );
+    const unreadMatch = filter === "all" || entry.unread_count > 0;
     const name = companionName(entry.companion);
     const filterMatch =
       filter === "all" ||
@@ -218,6 +283,7 @@ export function Chats() {
             <ChatPanes
               list={list}
               conversations={conversations}
+              peopleByConversationId={peopleByConversationId}
               completed={completed}
               conversation={conversation}
               messages={messages}
@@ -247,6 +313,7 @@ export function Chats() {
 function ChatPanes({
   list,
   conversations,
+  peopleByConversationId,
   completed,
   conversation,
   messages,
@@ -267,6 +334,7 @@ function ChatPanes({
 }: {
   list: TConversation[];
   conversations: TConversation[];
+  peopleByConversationId: Map<number, ChatPerson>;
   completed: TExchange[];
   conversation?: TConversation;
   messages?: TConversationMessage[];
@@ -285,6 +353,11 @@ function ChatPanes({
   onDraft: (value: string) => void;
   onSubmit: () => void;
 }) {
+  const companion = conversation
+    ? (peopleByConversationId.get(conversation.id) ?? conversation.companion)
+    : undefined;
+  const person = companion ? companionName(companion) : "";
+  const owner = conversation ? userId === conversation.owner_id : false;
   const itemId = conversation ? String(conversation.item.id) : "";
   const { data: item, isLoading: itemLoading } = useItemById(itemId);
   const { data: exchangePage, isLoading: exchangesLoading } =
@@ -414,7 +487,8 @@ function ChatPanes({
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2 pt-1 pb-2.5"
         >
           {list.map((entry) => {
-            const name = companionName(entry.companion);
+            const person = peopleByConversationId.get(entry.id) ?? entry.companion;
+            const name = companionName(person);
             const selected = selectedId === String(entry.id);
             const mine = entry.last_message?.sender_id === userId;
             const stamp = entry.last_message?.created_at ?? entry.created_at;
@@ -431,7 +505,7 @@ function ChatPanes({
                 >
                   <CompanionAvatar
                     name={name}
-                    avatar={entry.companion.avatar}
+                    avatar={person.avatar}
                     selected={selected}
                   />
                   <span className="flex min-w-0 flex-col gap-px">
@@ -519,6 +593,20 @@ function ChatPanes({
       >
         {conversation ? (
           <>
+            <header className="border-border grid shrink-0 grid-cols-1 items-center gap-4 border-b px-5 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
+              <div className="flex min-w-[150px] items-center gap-3">
+                <CompanionAvatar
+                  name={person}
+                  avatar={companion?.avatar}
+                  large
+                />
+                <div>
+                  <h2 className="text-[17px] leading-[22px] font-semibold">
+                    {person}
+                  </h2>
+                  <p className="text-muted-foreground text-[13px] leading-[18px]">
+                    {owner ? "Хочет забрать вещь" : "Владелец вещи"}
+                  </p>
             <header className="border-border shrink-0 border-b px-5 py-3.5">
               {confirmOpen ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
