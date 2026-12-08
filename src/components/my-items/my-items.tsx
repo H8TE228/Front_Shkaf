@@ -118,7 +118,7 @@ export function MyItems() {
             to="/profile"
             className="hover:underline hover:underline-offset-4"
           >
-            Профиль
+            Мой профиль
           </Link>
           <ChevronRight />
           <Link

@@ -137,7 +137,11 @@ export function Favorites({ embedded = false }: { embedded?: boolean }) {
             : "mx-auto w-full max-w-[1550px] px-6 pb-12 lg:px-0"
         }
       >
-        <div className="mb-3 flex gap-1.5" role="group" aria-label="Разделы избранного">
+        <div
+          className="mb-3 flex gap-1.5"
+          role="group"
+          aria-label="Разделы избранного"
+        >
           {tabs.map(([id, label, count]) => (
             <button
               key={id}
@@ -249,34 +253,43 @@ function ItemRow({
   const photo = [...item.photos].sort((a, b) => a.position - b.position)[0];
 
   return (
-    <li className="flex items-center gap-4 px-5 py-4">
-      <Cover src={photo?.image} />
-      <div className="min-w-0 flex-1">
-        <Link
-          to={`/item/${item.id}`}
-          className={`hover:text-primary line-clamp-2 text-base font-semibold ${
-            passed ? "text-muted-foreground" : ""
-          }`}
-        >
-          {item.title}
-        </Link>
-        <div className="text-muted-foreground mt-0.5 truncate text-sm">
-          {passed && (
-            <span className="bg-muted text-foreground mr-2 inline-flex h-[26px] items-center rounded-full px-2.5 text-[13px] font-medium">
-              Вещь передана
-            </span>
-          )}
-          {item.district}
+    <li className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50">
+      <Link
+        to={`/item/${item.id}`}
+        aria-label={`Открыть вещь: ${item.title}`}
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+      />
+      <div className="pointer-events-none relative z-0 flex min-w-0 flex-1 items-center gap-4">
+        <Cover src={photo?.image} />
+        <div className="min-w-0 flex-1">
+          <span
+            className={`group-hover:text-primary line-clamp-2 text-base font-semibold ${
+              passed ? "text-muted-foreground" : ""
+            }`}
+          >
+            {item.title}
+          </span>
+          <div className="text-muted-foreground mt-0.5 truncate text-sm">
+            {passed && (
+              <span className="bg-muted text-foreground mr-2 inline-flex h-[26px] items-center rounded-full px-2.5 text-[13px] font-medium">
+                Вещь передана
+              </span>
+            )}
+            {item.district}
+          </div>
         </div>
-      </div>
-      <div className="flex items-center gap-2">
         {!passed && (
           <span className="text-sm font-medium">
             {exchangeFormatTitle[item.exchange_format]}
           </span>
         )}
-        <RemoveButton name={item.title} pending={pending} onRemove={onRemove} />
       </div>
+      <RemoveButton
+        name={item.title}
+        pending={pending}
+        onRemove={onRemove}
+        className="relative z-20"
+      />
     </li>
   );
 }
@@ -304,23 +317,25 @@ function PointRow({
     .join(", ");
 
   return (
-    <li className="flex items-center gap-4 px-5 py-4">
-      <Cover src={point.picture} />
-      <div className="min-w-0 flex-1">
-        <Link
-          to="/points"
-          className="hover:text-primary block truncate text-base font-semibold"
-        >
-          {point.title}
-        </Link>
-        <p className="text-muted-foreground truncate text-sm">
-          {[formats, address].filter(Boolean).join(", ")}
-        </p>
-        {accepts && (
-          <p className="text-muted-foreground truncate text-sm">{accepts}</p>
-        )}
-      </div>
-      <div className="flex items-center gap-3">
+    <li className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50">
+      <Link
+        to={`/points/${point.id}`}
+        aria-label={`Открыть пункт приёма: ${point.title}`}
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+      />
+      <div className="pointer-events-none relative z-0 flex min-w-0 flex-1 items-center gap-4">
+        <Cover src={point.picture} />
+        <div className="min-w-0 flex-1">
+          <span className="group-hover:text-primary block truncate text-base font-semibold">
+            {point.title}
+          </span>
+          <p className="text-muted-foreground truncate text-sm">
+            {[formats, address].filter(Boolean).join(", ")}
+          </p>
+          {accepts && (
+            <p className="text-muted-foreground truncate text-sm">{accepts}</p>
+          )}
+        </div>
         <div className="flex flex-col items-end gap-1 text-sm">
           {paused && (
             <span className="bg-muted inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[13px] whitespace-nowrap">
@@ -336,12 +351,13 @@ function PointRow({
             {todayHours(point)}
           </span>
         </div>
-        <RemoveButton
-          name={point.title}
-          pending={pending}
-          onRemove={onRemove}
-        />
       </div>
+      <RemoveButton
+        name={point.title}
+        pending={pending}
+        onRemove={onRemove}
+        className="relative z-20"
+      />
     </li>
   );
 }
@@ -350,10 +366,12 @@ function RemoveButton({
   name,
   pending,
   onRemove,
+  className,
 }: {
   name: string;
   pending: boolean;
   onRemove: () => void;
+  className?: string;
 }) {
   return (
     <Button
@@ -363,7 +381,7 @@ function RemoveButton({
       aria-label={`Убрать из избранного, ${name}`}
       disabled={pending}
       onClick={onRemove}
-      className="text-primary size-10 rounded-full"
+      className={`text-primary size-10 rounded-full ${className ?? ""}`}
     >
       <Heart className="size-5 fill-current" />
     </Button>

@@ -256,6 +256,13 @@ export function Chats() {
           </Link>
           <ChevronRight />
           <Link
+            to="/profile"
+            className="hover:underline hover:underline-offset-4"
+          >
+            Мой профиль
+          </Link>
+          <ChevronRight />
+          <Link
             to="/chats"
             className="hover:underline hover:underline-offset-4"
           >

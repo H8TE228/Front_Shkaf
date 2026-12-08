@@ -42,7 +42,7 @@ export function ProfileHistory() {
             <li
               onClick={() => navigate(`/item/${exchange.item.id}`)}
               key={exchange.id}
-              className="hover:text-primary line-clamp-2 flex cursor-pointer items-center gap-4 px-5 py-4 font-semibold"
+              className="hover:text-primary hover:bg-muted/50 line-clamp-2 flex cursor-pointer items-center gap-4 px-5 py-4 font-semibold transition"
             >
               <MediaCover src={exchange.item.cover} />
               <div className="flex min-w-0 flex-1 flex-col">
@@ -51,7 +51,7 @@ export function ProfileHistory() {
                   <Link
                     onClick={(e) => e.stopPropagation()}
                     to={`/users/${otherId}/review/${exchange.id}`}
-                    className="text-primary mt-1 inline-flex text-sm font-semibold hover:underline hover:underline-offset-4"
+                    className="text-primary mt-1 inline-flex self-start text-sm font-semibold hover:underline hover:underline-offset-4"
                   >
                     Отзыв после обмена
                   </Link>

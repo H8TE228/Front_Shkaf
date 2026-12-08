@@ -202,7 +202,7 @@ function ExchangeCard({ exchange }: { exchange: TExchange }) {
   return (
     <article
       onClick={() => navigate(`/item/${exchange.item.id}`)}
-      className="hover:text-primary border-border bg-card line-clamp-2 flex items-center gap-4 rounded-2xl border p-4 font-semibold hover:cursor-pointer"
+      className="hover:text-primary hover:bg-muted/70 border-border bg-card line-clamp-2 flex items-center gap-4 rounded-2xl border p-4 font-semibold transition hover:cursor-pointer"
     >
       <MediaCover src={exchange.item.cover} />
       <div className="min-w-0 flex-1">{exchange.item.title}</div>
