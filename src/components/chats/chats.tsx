@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { Camera, ChevronRight, Search, Send, X } from "lucide-react";
 import { Button } from "../ui/button";
+import { usersQueries } from "@/api";
 import {
   useConversationMessages,
   useConversations,
@@ -9,10 +10,11 @@ import {
   useMe,
   useSendMessage,
 } from "@/hooks";
+import { useQueries } from "@tanstack/react-query";
 import type {
   TConversation,
-  TConversationCompanion,
   TConversationMessage,
+  TPublicUser,
 } from "@/types";
 
 type ChatListFilter = "all" | "unread";
@@ -22,11 +24,41 @@ const filters: [ChatListFilter, string][] = [
   ["unread", "Непрочитанные"],
 ];
 
-function companionName(companion: TConversationCompanion) {
+type ChatPerson = {
+  id: number;
+  username: string;
+  first_name?: string;
+  last_name?: string;
+  avatar?: string | null;
+};
+
+function companionName(companion: ChatPerson) {
   const name = [companion.first_name, companion.last_name]
     .filter(Boolean)
     .join(" ");
   return name || companion.username;
+}
+
+function otherParticipantId(conversation: TConversation, userId?: number) {
+  if (userId == null) return null;
+  if (conversation.owner_id === userId) return conversation.requester_id;
+  if (conversation.requester_id === userId) return conversation.owner_id;
+  return null;
+}
+
+function conversationPerson(
+  conversation: TConversation,
+  userId: number | undefined,
+  participantsById: ReadonlyMap<number, TPublicUser>,
+): ChatPerson {
+  const otherId = otherParticipantId(conversation, userId);
+  if (otherId == null || conversation.companion.id === otherId) {
+    return conversation.companion;
+  }
+  return participantsById.get(otherId) ?? {
+    id: otherId,
+    username: "Собеседник",
+  };
 }
 
 function isSameDay(value: string, other: Date) {
@@ -63,6 +95,34 @@ export function Chats() {
   const { data: user } = useMe();
   const { data: conversationPage, isLoading, isError } = useConversations();
   const conversations = conversationPage?.results;
+  const participantIds = [
+    ...new Set(
+      (conversations ?? []).flatMap((entry) => {
+        const otherId = otherParticipantId(entry, user?.id);
+        return otherId != null && entry.companion.id !== otherId
+          ? [otherId]
+          : [];
+      }),
+    ),
+  ];
+  const participantQueries = useQueries({
+    queries: participantIds.map((id) => ({
+      queryKey: ["public-user", id],
+      queryFn: () => usersQueries.getPublicUser(id),
+    })),
+  });
+  const participantsById = new Map(
+    participantQueries
+      .map((query) => query.data)
+      .filter((participant): participant is TPublicUser => !!participant)
+      .map((participant) => [participant.id, participant] as const),
+  );
+  const peopleByConversationId = new Map(
+    (conversations ?? []).map((entry) => [
+      entry.id,
+      conversationPerson(entry, user?.id, participantsById),
+    ] as const),
+  );
   const [selectedId, setSelectedId] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ChatListFilter>("all");
@@ -83,7 +143,9 @@ export function Chats() {
   const draft = drafts[activeId] ?? "";
   const needle = query.trim().toLocaleLowerCase("ru");
   const list = (conversations ?? []).filter((entry) => {
-    const name = companionName(entry.companion);
+    const name = companionName(
+      peopleByConversationId.get(entry.id) ?? entry.companion,
+    );
     const unreadMatch = filter === "all" || entry.unread_count > 0;
     return (
       unreadMatch &&
@@ -168,6 +230,7 @@ export function Chats() {
             <ChatPanes
               list={list}
               conversations={conversations}
+              peopleByConversationId={peopleByConversationId}
               conversation={conversation}
               messages={messages}
               messagesLoading={messagesLoading}
@@ -196,6 +259,7 @@ export function Chats() {
 function ChatPanes({
   list,
   conversations,
+  peopleByConversationId,
   conversation,
   messages,
   messagesLoading,
@@ -215,6 +279,7 @@ function ChatPanes({
 }: {
   list: TConversation[];
   conversations: TConversation[];
+  peopleByConversationId: Map<number, ChatPerson>;
   conversation?: TConversation;
   messages?: TConversationMessage[];
   messagesLoading: boolean;
@@ -232,7 +297,10 @@ function ChatPanes({
   onDraft: (value: string) => void;
   onSubmit: () => void;
 }) {
-  const person = conversation ? companionName(conversation.companion) : "";
+  const companion = conversation
+    ? (peopleByConversationId.get(conversation.id) ?? conversation.companion)
+    : undefined;
+  const person = companion ? companionName(companion) : "";
   const owner = conversation ? userId === conversation.owner_id : false;
 
   return (
@@ -293,7 +361,8 @@ function ChatPanes({
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2 pt-1 pb-2.5"
         >
           {list.map((entry) => {
-            const name = companionName(entry.companion);
+            const person = peopleByConversationId.get(entry.id) ?? entry.companion;
+            const name = companionName(person);
             const selected = selectedId === String(entry.id);
             const mine = entry.last_message?.sender_id === userId;
             const stamp = entry.last_message?.created_at ?? entry.created_at;
@@ -309,7 +378,7 @@ function ChatPanes({
                 >
                   <CompanionAvatar
                     name={name}
-                    avatar={entry.companion.avatar}
+                    avatar={person.avatar}
                     selected={selected}
                   />
                   <span className="flex min-w-0 flex-col gap-px">
@@ -391,7 +460,7 @@ function ChatPanes({
               <div className="flex min-w-[150px] items-center gap-3">
                 <CompanionAvatar
                   name={person}
-                  avatar={conversation.companion.avatar}
+                  avatar={companion?.avatar}
                   large
                 />
                 <div>

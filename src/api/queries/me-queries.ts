@@ -1,9 +1,12 @@
 import type {
   TItem,
+  TEcoStats,
   TNotification,
   TPaginatedItemList,
   TPaginatedNotificationList,
+  TPaginatedRecentlyViewedItemList,
   TPatchPassword,
+  TRecentlyViewedQueryParams,
   TSubscription,
   TSubscriptionCreateRequest,
   TUser,
@@ -28,6 +31,19 @@ export const meQueries = {
 
   getMyItems: async () => {
     const res = await api.get<TPaginatedItemList>(`/me/items`);
+    return res.data;
+  },
+
+  getEcoStats: async () => {
+    const res = await api.get<TEcoStats>("/me/eco-stats");
+    return res.data;
+  },
+
+  getRecentlyViewed: async (params?: TRecentlyViewedQueryParams) => {
+    const res = await api.get<TPaginatedRecentlyViewedItemList>(
+      "/me/recently-viewed",
+      { params },
+    );
     return res.data;
   },
 

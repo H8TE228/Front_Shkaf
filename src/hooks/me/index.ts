@@ -4,6 +4,8 @@ export * from "./use-notifications";
 export * from "./use-mark-notification-read";
 export * from "./use-mark-all-notifications-read";
 export * from "./use-my-items";
+export * from "./use-eco-stats";
+export * from "./use-recently-viewed";
 export * from "./use-subscriptions";
 export * from "./use-create-subscription";
 export * from "./use-delete-subscription";

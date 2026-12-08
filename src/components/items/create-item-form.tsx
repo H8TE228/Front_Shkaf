@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import z from "zod";
 import { useCreateItem, useCreateItemPhoto, useItemTypes } from "@/hooks";
-import type { TItem } from "@/types";
+import type { TItem, TLocationData } from "@/types";
 import { ItemCard } from "../item-card";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Textarea } from "../ui/textarea";
+import { STORAGE_KEY_LOCATION } from "@/constants";
 
 const formSchema = z.object({
   title: z.string().trim().min(2, "Укажите название вещи"),
@@ -94,6 +95,15 @@ export function CreateItemForm() {
   const [photoPreviews, setPhotoPreviews] = useState<
     { file: File; url: string }[]
   >([]);
+  const [location] = useState<TLocationData | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_LOCATION);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      localStorage.removeItem(STORAGE_KEY_LOCATION);
+      return null;
+    }
+  });
 
   useEffect(
     () => () => {
@@ -554,7 +564,7 @@ export function CreateItemForm() {
                                 field.onChange(option.value);
                                 setServerError(null);
                               }}
-                              className="accent-primary"
+                              className="accent-primary appearance-none"
                             />
                             <span className="text-sm">{option.label}</span>
                           </label>
@@ -569,7 +579,7 @@ export function CreateItemForm() {
 
                 <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   <MapPin className="size-4" />
-                  <span>Екатеринбург</span>
+                  <span>{location?.city}</span>
                 </div>
 
                 <Controller

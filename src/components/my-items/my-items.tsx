@@ -94,6 +94,13 @@ export function MyItems() {
           </Link>
           <ChevronRight />
           <Link
+            to="/profile"
+            className="hover:underline hover:underline-offset-4"
+          >
+            Профиль
+          </Link>
+          <ChevronRight />
+          <Link
             to="/my-items"
             className="hover:underline hover:underline-offset-4"
           >
@@ -146,7 +153,7 @@ export function MyItems() {
           </div>
         )}
         {!isLoading && !isError && !!visible.length && (
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="lg: grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {visible.map((item) => (
               <ItemCard key={item.id} item={item} />
             ))}
@@ -250,16 +257,16 @@ function ItemCard({ item }: { item: TItem }) {
                 className="h-11 min-w-0 flex-1 rounded-xl px-2 font-semibold"
                 onClick={() => setEditOpen(true)}
               >
-                <Pencil /> Редактировать
+                <Pencil />
               </Button>
             )}
             <Button
               type="button"
               variant="destructive"
-              className="h-11 shrink-0 rounded-xl px-3 font-semibold"
+              className="h-11 min-w-0 flex-1 rounded-xl px-2 font-semibold"
               onClick={() => setDeleteOpen(true)}
             >
-              <Trash2 /> Удалить
+              <Trash2 />
             </Button>
           </div>
         </div>
