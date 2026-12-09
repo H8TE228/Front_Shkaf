@@ -3,21 +3,28 @@ import { ChevronRight } from "lucide-react";
 import { Favorites } from "../favorites";
 import { useMe } from "@/hooks";
 import { ProfileHistory } from "./profile-history";
-import { ProfileNav, profileTabs, type ProfileTab } from "./profile-nav";
+import { getProfileTabs, ProfileNav, type ProfileTab } from "./profile-nav";
 import { ProfileNotifications } from "./profile-notifications";
 import { ProfileOverview } from "./profile-overview";
 import { ProfileSettings } from "./profile-settings";
+import { Inventory, MyPoints } from "./organizer-workspace";
 
-function isProfileTab(value: string | null): value is ProfileTab {
-  return profileTabs.some((item) => item.id === value);
+function isProfileTab(
+  value: string | null,
+  user: NonNullable<ReturnType<typeof useMe>["data"]>,
+): value is ProfileTab {
+  return getProfileTabs(user).some((item) => item.id === value);
 }
 
 export function Profile() {
   const { data: user, isLoading, isError } = useMe();
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
-  const tab: ProfileTab = isProfileTab(requested) ? requested : "profile";
-  const current = profileTabs.find((item) => item.id === tab);
+  const tab: ProfileTab =
+    user && isProfileTab(requested, user) ? requested : "profile";
+  const current = user
+    ? getProfileTabs(user).find((item) => item.id === tab)
+    : undefined;
 
   function select(next: ProfileTab) {
     if (next === "profile") {
@@ -107,6 +114,8 @@ export function Profile() {
               }
             />
           )}
+          {tab === "my-points" && <MyPoints user={user} />}
+          {tab === "inventory" && <Inventory user={user} />}
         </div>
       </section>
     </div>

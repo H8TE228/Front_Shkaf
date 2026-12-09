@@ -11,7 +11,15 @@ export type TLocationData = {
   city: string;
 };
 
-export type TUser = components["schemas"]["User"];
+/** Данные текущего пользователя, которые возвращает /me. */
+export type TUser = components["schemas"]["Me"];
+export type TPointRole = components["schemas"]["PointRole"];
+export type TInventory = components["schemas"]["Inventory"];
+export type TInventoryCreateRequest = Pick<
+  TInventory,
+  "item_type" | "direction" | "quantity" | "weight_kg" | "client"
+>;
+export type TPointStatus = components["schemas"]["PointStatus"];
 export type TLoginRequest = components["schemas"]["CustomTokenObtainPair"];
 export type TRegisterRequest = Omit<
   components["schemas"]["Register"],

@@ -5,6 +5,8 @@ import {
   Heart,
   MessageSquare,
   Package,
+  ClipboardList,
+  MapPinned,
   Settings,
   UserRound,
 } from "lucide-react";
@@ -21,6 +23,11 @@ export const profileTabs = [
   { id: "settings", label: "Настройки", icon: Settings },
 ] as const;
 
+const organizerTabs = [
+  { id: "my-points", label: "Мои пункты", icon: MapPinned },
+  { id: "inventory", label: "Учёт вещей", icon: ClipboardList },
+] as const;
+
 const profileNav = [
   profileTabs[0],
   { id: "items", label: "Мои вещи", icon: Package, to: "/my-items" },
@@ -31,7 +38,20 @@ const profileNav = [
   profileTabs[4],
 ];
 
-export type ProfileTab = (typeof profileTabs)[number]["id"];
+export type ProfileTab =
+  (typeof profileTabs)[number]["id"] | (typeof organizerTabs)[number]["id"];
+
+export function canUseOrganizerWorkspace(user: TUser) {
+  return (
+    user.role === "organizer" || user.role === "admin" || user.can_manage_roles
+  );
+}
+
+export function getProfileTabs(user: TUser) {
+  return canUseOrganizerWorkspace(user)
+    ? [...profileTabs, ...organizerTabs]
+    : profileTabs;
+}
 
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -52,6 +72,9 @@ export function ProfileNav({
   onSelect: (tab: ProfileTab) => void;
 }) {
   const name = personName(user);
+  const navigation = canUseOrganizerWorkspace(user)
+    ? [profileNav[0], ...organizerTabs, ...profileNav.slice(1)]
+    : profileNav;
   const notifications = useNotifications();
   const conversations = useConversations();
   const unreadNotifications =
@@ -87,7 +110,7 @@ export function ProfileNav({
         role="tablist"
         aria-label="Разделы профиля"
       >
-        {profileNav.map((item) => {
+        {navigation.map((item) => {
           const Icon = item.icon;
           const className =
             "flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-sm";

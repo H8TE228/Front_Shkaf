@@ -18,6 +18,7 @@ import {
   MyItemsPage,
   ArticleDetailPage,
   CreateItemPage,
+  CreatePointPage,
 } from "@/pages";
 import { useMe } from "./hooks";
 
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
             Component: ExchangeReviewPage,
           },
           { path: "/items/new", Component: CreateItemPage },
+          { path: "/points/new", Component: CreatePointPage },
         ],
       },
     ],
@@ -73,7 +75,7 @@ function App() {
 
   if (user) {
     console.log(
-      `Данные авторизованного пользователя: id: ${user.id}, username: ${user.username}`,
+      `Данные авторизованного пользователя: id: ${user.id}, username: ${user.username} role: ${user.role}`,
     );
   }
 

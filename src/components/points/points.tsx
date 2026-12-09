@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
+import { ChevronRight, MapPin, Search } from "lucide-react";
 import { Button } from "../ui/button";
 import { OpenStreetMap } from "./open-street-map";
 import { useExchangePoints, useItemTypes } from "@/hooks";
 import { useYandexMaps } from "@/hooks/use-yandex-maps";
 import { getCurrentDay } from "@/lib";
+import { Label } from "../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "../ui/select";
 import { getSavedCoordinates } from "@/lib/get-saved-coords";
 import {
   STORAGE_KEY_LOCATION,
@@ -30,6 +37,7 @@ const pointStatus = {
 } as const;
 
 const yekaterinburgCenter: [number, number] = [60.597465, 56.838011];
+const allFilterValue = "__all__";
 
 function readSavedCity() {
   try {
@@ -173,58 +181,94 @@ export function Points() {
 
       <section className="mx-auto mb-5 grid w-full max-w-[1550px] grid-cols-1 gap-4 px-6 md:grid-cols-3 lg:px-0">
         <div className="text-muted-foreground grid min-w-0 gap-1.5 text-[13px]">
-          <label htmlFor="point-filter-category">Что сдаёте</label>
-          <span className="relative block">
-            <select
+          <Label htmlFor="point-filter-category" className="text-sm">
+            Что сдаёте
+          </Label>
+          <Select
+            value={itemType || allFilterValue}
+            onValueChange={(value) =>
+              setItemType(value === allFilterValue ? "" : (value ?? ""))
+            }
+          >
+            <SelectTrigger
               id="point-filter-category"
-              value={itemType}
-              onChange={(event) => setItemType(event.target.value)}
-              className="border-border bg-card text-foreground h-11 w-full cursor-pointer appearance-none rounded-2xl border pr-9 pl-3 text-sm"
+              aria-label="Что сдаёте"
+              className="bg-muted h-11! w-full cursor-pointer rounded-xl px-3 text-sm"
             >
-              <option value="">Все вещи</option>
+              <span className="min-w-0 flex-1 truncate text-left">
+                {itemTypes?.find((type) => type.title === itemType)?.title ??
+                  "Все вещи"}
+              </span>
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              <SelectItem value={allFilterValue}>Все вещи</SelectItem>
               {itemTypes?.map((type) => (
-                <option key={type.id} value={type.title}>
+                <SelectItem key={type.id} value={type.title}>
                   {type.title}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-3.5 right-3 size-4" />
-          </span>
+            </SelectContent>
+          </Select>
         </div>
         <div className="text-muted-foreground grid min-w-0 gap-1.5 text-[13px]">
-          <label htmlFor="point-filter-format">Формат передачи</label>
-          <span className="relative block">
-            <select
+          <Label htmlFor="point-filter-format" className="text-sm">
+            Формат передачи
+          </Label>
+          <Select
+            value={format || allFilterValue}
+            onValueChange={(value) =>
+              setFormat(value === allFilterValue ? "" : (value ?? ""))
+            }
+          >
+            <SelectTrigger
               id="point-filter-format"
-              value={format}
-              onChange={(event) => setFormat(event.target.value)}
-              className="border-border bg-card text-foreground h-11 w-full cursor-pointer appearance-none rounded-2xl border pr-9 pl-3 text-sm"
+              aria-label="Формат передачи"
+              className="bg-muted h-11! w-full cursor-pointer rounded-xl px-3 text-sm"
             >
-              <option value="">Все форматы</option>
+              <span className="min-w-0 flex-1 truncate text-left">
+                {formatLabels[format as keyof typeof formatLabels] ??
+                  "Все форматы"}
+              </span>
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              <SelectItem value={allFilterValue}>Все форматы</SelectItem>
               {Object.entries(formatLabels).map(([value, text]) => (
-                <option key={value} value={value}>
+                <SelectItem key={value} value={value}>
                   {text}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-3.5 right-3 size-4" />
-          </span>
+            </SelectContent>
+          </Select>
         </div>
         <div className="text-muted-foreground grid min-w-0 gap-1.5 text-[13px]">
-          <label htmlFor="point-filter-status">Статус приёма</label>
-          <span className="relative block">
-            <select
+          <Label htmlFor="point-filter-status" className="text-sm">
+            Статус приёма
+          </Label>
+          <Select
+            value={status || allFilterValue}
+            onValueChange={(value) =>
+              setStatus(value === allFilterValue ? "" : (value ?? ""))
+            }
+          >
+            <SelectTrigger
               id="point-filter-status"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-              className="border-border bg-card text-foreground h-11 w-full cursor-pointer appearance-none rounded-2xl border pr-9 pl-3 text-sm"
+              aria-label="Статус приёма"
+              className="bg-muted h-11! w-full cursor-pointer rounded-xl px-3 text-sm"
             >
-              <option value="">Все статусы</option>
-              <option value="accepting">Принимает вещи</option>
-              <option value="paused">Временно не принимает</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-3.5 right-3 size-4" />
-          </span>
+              <span className="min-w-0 flex-1 truncate text-left">
+                {status === "accepting"
+                  ? "Принимает вещи"
+                  : status === "paused"
+                    ? "Временно не принимает"
+                    : "Все статусы"}
+              </span>
+            </SelectTrigger>
+            <SelectContent align="start" alignItemWithTrigger={false}>
+              <SelectItem value={allFilterValue}>Все статусы</SelectItem>
+              <SelectItem value="accepting">Принимает вещи</SelectItem>
+              <SelectItem value="paused">Временно не принимает</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </section>
 

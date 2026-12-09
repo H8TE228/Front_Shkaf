@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import z from "zod";
 import { useCreateItem, useCreateItemPhoto, useItemTypes } from "@/hooks";
+import { getSavedCoordinates } from "@/lib/get-saved-coords";
 import type { TItem, TLocationData } from "@/types";
 import { ItemCard } from "../item-card";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
@@ -68,7 +69,10 @@ function getErrorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
-function createItemFormData(data: FormOutput) {
+function createItemFormData(
+  data: FormOutput,
+  coordinates: [number, number] | null,
+) {
   const formData = new FormData();
   formData.append("item_type", String(data.itemTypeId));
   formData.append("title", data.title);
@@ -76,6 +80,11 @@ function createItemFormData(data: FormOutput) {
   formData.append("condition", data.condition);
   formData.append("exchange_format", data.exchangeFormat);
   formData.append("district", data.district);
+  if (coordinates) {
+    const [longitude, latitude] = coordinates;
+    formData.append("latitude", String(latitude));
+    formData.append("longitude", String(longitude));
+  }
   return formData;
 }
 
@@ -168,7 +177,9 @@ export function CreateItemForm() {
 
     try {
       if (!itemId) {
-        const item = await createItem.mutateAsync(createItemFormData(data));
+        const item = await createItem.mutateAsync(
+          createItemFormData(data, getSavedCoordinates()),
+        );
         itemId = String(item.id);
         setCreatedItemId(itemId);
       }
@@ -203,18 +214,24 @@ export function CreateItemForm() {
   return (
     <section className="mx-auto w-full max-w-[1550px] px-6 pt-12 lg:px-0">
       <nav className="text-muted-foreground mb-5 flex items-center gap-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0">
-        <Link to="/" className="hover:text-foreground">
+        <Link to="/" className="hover:underline hover:underline-offset-4">
           Главная
         </Link>
         <ChevronRight className="sm:hidden" />
         <div className="hidden items-center gap-2 sm:flex">
           <ChevronRight />
-          <Link to="/my-items" className="hover:text-foreground">
+          <Link
+            to="/my-items"
+            className="hover:underline hover:underline-offset-4"
+          >
             Мои вещи
           </Link>
           <ChevronRight />
         </div>
-        <Link to="/items/new" className="hover:text-foreground">
+        <Link
+          to="/items/new"
+          className="hover:underline hover:underline-offset-4"
+        >
           Размещение
         </Link>
       </nav>

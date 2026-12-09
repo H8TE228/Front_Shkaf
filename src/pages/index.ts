@@ -8,6 +8,7 @@ export * from "./item/item-page.tsx";
 export * from "./articles/articles-page.tsx";
 export * from "./articles/article-detail-page";
 export * from "./points/points-page.tsx";
+export * from "./points/create-point-page";
 export * from "./favorites/favorites-page.tsx";
 export * from "./chats/chats-page";
 export * from "./point/point-page";

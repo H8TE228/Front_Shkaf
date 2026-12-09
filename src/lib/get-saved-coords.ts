@@ -1,7 +1,7 @@
 import { STORAGE_KEY_LOCATION } from "@/constants";
 import type { ICoordinates } from "@/types";
 
-export function getSavedCoordinates() {
+export function getSavedCoordinates(): [number, number] | null {
   try {
     const savedLocation = localStorage.getItem(STORAGE_KEY_LOCATION);
 

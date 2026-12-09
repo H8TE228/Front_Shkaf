@@ -131,6 +131,9 @@ export function Item() {
   const [favoritePrompt, setFavoritePrompt] = useState(false);
   const { data: user, isLoading: meLoading } = useMe();
   const { data: item, isLoading, isError } = useItemById(id ?? "");
+  const [shareNotice, setShareNotice] = useState<{ message: string } | null>(
+    null,
+  );
   const { data: items } = useItems();
   const itemsData = items?.results;
   const {
@@ -168,6 +171,12 @@ export function Item() {
       (entry) => entry.id !== item?.id && entry.item_type === item?.item_type,
     )
     .slice(0, 4);
+
+  useEffect(() => {
+    if (!shareNotice) return;
+    const timer = window.setTimeout(() => setShareNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [shareNotice]);
 
   function onFavoriteClick() {
     if (meLoading || bookmarkPending || !item) return;
@@ -211,19 +220,11 @@ export function Item() {
 
     const url = new URL(`/item/${item.id}`, window.location.origin).toString();
 
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: item.title, url });
-      } catch {
-        return;
-      }
-      return;
-    }
-
     try {
       await navigator.clipboard.writeText(url);
+      setShareNotice({ message: "Ссылка на объявление скопирована" });
     } catch {
-      return;
+      setShareNotice({ message: "Не удалось скопировать ссылку" });
     }
   }
 
@@ -351,10 +352,19 @@ export function Item() {
         />
       )}
 
+      {shareNotice && (
+        <div
+          role="status"
+          className="bg-foreground text-background fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-xl px-4 py-2.5 text-sm md:bottom-6"
+        >
+          {shareNotice.message}
+        </div>
+      )}
+
       {ready && similar.length > 0 && (
         <section className="mx-auto mt-8 mb-12 w-full max-w-[1550px] px-6 lg:px-0">
           <h2 className="text-2xl font-semibold">Похожие вещи</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {similar.map((entry) => (
               <ItemCard item={entry} key={entry.id} />
             ))}
